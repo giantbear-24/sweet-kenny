@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Business Design Studio</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --panel-2: #eef2f5;
+      --ink: #18212b;
+      --muted: #65717e;
+      --line: #d8e0e7;
+      --accent: #0f766e;
+      --accent-2: #dc6b3b;
+      --shadow: 0 16px 40px rgba(24, 33, 43, .11);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 7px;
+      min-height: 36px;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: #aebcc7; background: #f9fbfc; }
+    button:active { transform: translateY(1px); }
+    button.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(15, 118, 110, .16); }
+    button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+    button.warn { color: #a63f22; }
+    button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    .app {
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 292px 1fr 302px;
+      grid-template-rows: 56px 1fr;
+    }
+
+    .topbar {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 292px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      background: #18212b;
+      color: white;
+      border-bottom: 1px solid #111820;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 760;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: conic-gradient(from 160deg, #0f766e, #2a9d8f, #dc6b3b, #f0b35a, #0f766e);
+      color: white;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .doc-name {
+      width: min(360px, 100%);
+      border: 1px solid #364452;
+      background: #111820;
+      color: white;
+      border-radius: 7px;
+      padding: 9px 11px;
+      outline: none;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-actions button {
+      background: #24303b;
+      border-color: #3a4856;
+      color: white;
+      padding: 0 12px;
+    }
+
+    .top-actions button.primary { background: var(--accent); border-color: var(--accent); }
+
+    .sidebar, .inspector {
+      min-height: 0;
+      overflow: auto;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+    }
+
+    .inspector {
+      border-right: 0;
+      border-left: 1px solid var(--line);
+    }
+
+    .section {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section h2 {
+      margin: 0 0 10px;
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .templates {
+      display: grid;
+      gap: 8px;
+    }
+
+    .template {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 58px;
+      text-align: left;
+      padding: 8px;
+    }
+
+    .template-preview {
+      height: 38px;
+      border-radius: 5px;
+      border: 1px solid rgba(0,0,0,.1);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+    }
+
+    .tp-hero { background: #0f766e; }
+    .tp-sale { background: #dc6b3b; }
+    .tp-event { background: #26384a; }
+    .tp-minimal { background: #f7f3ea; }
+    .tp-footer { background: #f0b35a; }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .icon-btn {
+      aspect-ratio: 1;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      position: relative;
+    }
+
+    .icon-btn small {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .icon-btn::after {
+      content: attr(aria-label);
+      position: absolute;
+      z-index: 20;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      transform: translateX(-50%);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      background: #111820;
+      color: white;
+      border-radius: 5px;
+      padding: 5px 7px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+
+    .icon-btn:hover::after { opacity: 1; }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .swatch {
+      min-height: 34px;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 0 0 1px var(--line);
+    }
+
+    .stage-wrap {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      background:
+        linear-gradient(45deg, rgba(216,224,231,.45) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(216,224,231,.45) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(216,224,231,.45) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(216,224,231,.45) 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+
+    .canvasbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(244, 246, 248, .92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+
+    .size-group, .zoom-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      gap: 3px;
+    }
+
+    .segmented button {
+      border: 0;
+      min-height: 30px;
+      padding: 0 10px;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .segmented button.active {
+      background: var(--ink);
+      color: white;
+      box-shadow: none;
+    }
+
+    .workspace {
+      min-height: 0;
+      overflow: auto;
+      display: grid;
+      place-items: center;
+      padding: 42px;
+    }
+
+    .canvas-shell {
+      position: relative;
+      transform-origin: center;
+      filter: drop-shadow(0 22px 38px rgba(24,33,43,.18));
+    }
+
+    #designCanvas {
+      display: block;
+      background: white;
+      border-radius: 3px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: white;
+      color: var(--ink);
+      padding: 8px 9px;
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .triple {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 54px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .layers {
+      display: grid;
+      gap: 6px;
+    }
+
+    .layer {
+      display: grid;
+      grid-template-columns: 28px 1fr 28px;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+      min-height: 38px;
+      padding: 5px 6px;
+      text-align: left;
+    }
+
+    .layer span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .hidden-file { display: none; }
+
+    @media (max-width: 1050px) {
+      body { overflow: auto; }
+      .app {
+        height: auto;
+        min-height: 100vh;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto auto;
+      }
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+      .top-actions { flex-wrap: wrap; }
+      .sidebar, .inspector {
+        border: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .stage-wrap { min-height: 620px; }
+      .workspace { padding: 24px 12px; }
+      .canvasbar { flex-wrap: wrap; }
+      .tool-grid { grid-template-columns: repeat(8, minmax(38px, 1fr)); }
+    }
+
+    @media (max-width: 620px) {
+      .stage-wrap { min-height: 520px; }
+      .tool-grid { grid-template-columns: repeat(4, minmax(38px, 1fr)); }
+      .workspace { place-items: start center; }
+      .size-group, .zoom-group { width: 100%; justify-content: space-between; }
+      .segmented { overflow-x: auto; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><div class="mark">B</div><span>Business Design Studio</span></div>
+      <input id="docName" class="doc-name" value="Spring Campaign" aria-label="Document name">
+      <div class="top-actions">
+        <button id="undoBtn" class="icon-btn" aria-label="Undo" title="Undo">↶</button>
+        <button id="redoBtn" class="icon-btn" aria-label="Redo" title="Redo">↷</button>
+        <button id="duplicateBtn" aria-label="Duplicate">⧉</button>
+        <button id="exportBtn" class="primary">Export PNG</button>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <section class="section">
+        <h2>Templates</h2>
+        <div class="templates">
+          <button class="template" data-template="launch">
+            <div class="template-preview"><div class="tp-hero"></div><div class="tp-footer"></div></div>
+            <span>Product Launch</span>
+          </button>
+          <button class="template" data-template="sale">
+            <div class="template-preview"><div class="tp-sale"></div><div class="tp-minimal"></div></div>
+            <span>Retail Promotion</span>
+          </button>
+          <button class="template" data-template="event">
+            <div class="template-preview"><div class="tp-event"></div><div class="tp-hero"></div></div>
+            <span>Business Event</span>
+          </button>
+          <button class="template" data-template="minimal">
+            <div class="template-preview"><div class="tp-minimal"></div><div class="tp-hero"></div></div>
+            <span>Clean Announcement</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Insert</h2>
+        <div class="tool-grid">
+          <button id="addTextBtn" class="icon-btn" aria-label="Text" title="Text">T</button>
+          <button id="addRectBtn" class="icon-btn" aria-label="Rectangle" title="Rectangle">▭</button>
+          <button id="addCircleBtn" class="icon-btn" aria-label="Circle" title="Circle">○</button>
+          <button id="addLineBtn" class="icon-btn" aria-label="Line" title="Line">╱</button>
+          <button id="addLogoBtn" class="icon-btn" aria-label="Logo mark" title="Logo mark"><small>◆</small></button>
+          <button id="uploadBtn" class="icon-btn" aria-label="Image" title="Image">▧</button>
+          <button id="frontBtn" class="icon-btn" aria-label="Forward" title="Forward">↑</button>
+          <button id="backBtn" class="icon-btn" aria-label="Backward" title="Backward">↓</button>
+        </div>
+        <input id="imageInput" class="hidden-file" type="file" accept="image/*">
+      </section>
+
+      <section class="section">
+        <h2>Brand Colors</h2>
+        <div class="swatches" id="swatches"></div>
+      </section>
+    </aside>
+
+    <section class="stage-wrap">
+      <div class="canvasbar">
+        <div class="size-group">
+          <div class="segmented" id="sizeBtns">
+            <button data-size="instagram" class="active">Post</button>
+            <button data-size="story">Story</button>
+            <button data-size="flyer">Flyer</button>
+            <button data-size="banner">Banner</button>
+          </div>
+        </div>
+        <div class="zoom-group">
+          <button id="fitBtn">Fit</button>
+          <input id="zoomRange" type="range" min="35" max="140" value="78" aria-label="Zoom">
+          <span id="zoomLabel">78%</span>
+        </div>
+      </div>
+      <div class="workspace" id="workspace">
+        <div class="canvas-shell" id="canvasShell">
+          <canvas id="designCanvas" width="1080" height="1080"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <section class="section">
+        <h2>Selection</h2>
+        <p id="emptyState" class="empty-state">Select an item on the canvas to edit it.</p>
+        <div id="editor" hidden>
+          <div class="field" id="textField">
+            <label for="textValue">Text</label>
+            <textarea id="textValue"></textarea>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="xValue">X</label>
+              <input id="xValue" type="number">
+            </div>
+            <div class="field">
+              <label for="yValue">Y</label>
+              <input id="yValue" type="number">
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="wValue">W</label>
+              <input id="wValue" type="number">
+            </div>
+            <div class="field">
+              <label for="hValue">H</label>
+              <input id="hValue" type="number">
+            </div>
+          </div>
+          <div class="triple">
+            <div class="field">
+              <label for="fillValue">Fill</label>
+              <input id="fillValue" type="color">
+            </div>
+            <div class="field">
+              <label for="strokeValue">Stroke</label>
+              <input id="strokeValue" type="color">
+            </div>
+            <div class="field">
+              <label for="fontValue">Size</label>
+              <input id="fontValue" type="number" min="12" max="180">
+            </div>
+          </div>
+          <div class="field">
+            <label for="opacityValue">Opacity</label>
+            <div class="range-row">
+              <input id="opacityValue" type="range" min="10" max="100" value="100">
+              <span id="opacityLabel">100%</span>
+            </div>
+          </div>
+          <div class="row">
+            <button id="boldBtn" class="icon-btn" aria-label="Bold" title="Bold">B</button>
+            <button id="deleteBtn" class="warn">Delete</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Layers</h2>
+        <div class="layers" id="layers"></div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('designCanvas');
+    const ctx = canvas.getContext('2d');
+    const shell = document.getElementById('canvasShell');
+    const workspace = document.getElementById('workspace');
+    const zoomRange = document.getElementById('zoomRange');
+    const zoomLabel = document.getElementById('zoomLabel');
+    const editor = document.getElementById('editor');
+    const emptyState = document.getElementById('emptyState');
+    const layersEl = document.getElementById('layers');
+    const imageInput = document.getElementById('imageInput');
+
+    const sizes = {
+      instagram: [1080, 1080],
+      story: [1080, 1920],
+      flyer: [1240, 1754],
+      banner: [1600, 900]
+    };
+
+    const palette = ['#0f766e', '#dc6b3b', '#f0b35a', '#18212b', '#f7f3ea', '#ffffff', '#c83e4d', '#2f80ed', '#333333', '#8fb339', '#7a4eab', '#e7ecef'];
+    const state = {
+      items: [],
+      selected: null,
+      dragging: null,
+      history: [],
+      future: [],
+      size: 'instagram',
+      zoom: .78
+    };
+
+    const $ = id => document.getElementById(id);
+    const uid = () => Math.random().toString(36).slice(2, 9);
+
+    const fields = {
+      text: $('textValue'),
+      x: $('xValue'),
+      y: $('yValue'),
+      w: $('wValue'),
+      h: $('hValue'),
+      fill: $('fillValue'),
+      stroke: $('strokeValue'),
+      font: $('fontValue'),
+      opacity: $('opacityValue')
+    };
+
+    function snapshot() {
+      state.history.push(JSON.stringify({ items: state.items, size: state.size }));
+      if (state.history.length > 60) state.history.shift();
+      state.future = [];
+    }
+
+    function restore(serialized) {
+      const data = JSON.parse(serialized);
+      state.items = data.items;
+      state.size = data.size;
+      const [w, h] = sizes[state.size];
+      canvas.width = w;
+      canvas.height = h;
+      document.querySelectorAll('#sizeBtns button').forEach(btn => btn.classList.toggle('active', btn.dataset.size === state.size));
+      state.selected = null;
+      draw();
+      syncUI();
+    }
+
+    function makeItem(type, props = {}) {
+      return {
+        id: uid(),
+        type,
+        name: props.name || type[0].toUpperCase() + type.slice(1),
+        x: props.x ?? 160,
+        y: props.y ?? 160,
+        w: props.w ?? 420,
+        h: props.h ?? 160,
+        fill: props.fill ?? '#0f766e',
+        stroke: props.stroke ?? 'transparent',
+        opacity: props.opacity ?? 1,
+        radius: props.radius ?? 0,
+        text: props.text ?? 'Your message',
+        fontSize: props.fontSize ?? 64,
+        fontFamily: props.fontFamily ?? 'Inter, Arial, sans-serif',
+        bold: props.bold ?? false,
+        align: props.align ?? 'left',
+        image: props.image ?? null,
+        points: props.points ?? null
+      };
+    }
+
+    function loadTemplate(name) {
+      snapshot();
+      const [w, h] = sizes[state.size];
+      const commonFooter = makeItem('text', {
+        name: 'Call to action',
+        text: 'Book today  |  example.com',
+        x: w * .08,
+        y: h * .88,
+        w: w * .84,
+        h: 70,
+        fill: '#ffffff',
+        fontSize: Math.max(34, w * .034),
+        bold: true,
+        align: 'center'
+      });
+
+      if (name === 'sale') {
+        state.items = [
+          makeItem('rect', { name: 'Warm background', x: 0, y: 0, w, h, fill: '#dc6b3b' }),
+          makeItem('circle', { name: 'Price badge', x: w * .62, y: h * .12, w: w * .26, h: w * .26, fill: '#f0b35a' }),
+          makeItem('text', { name: 'Headline', text: '30% OFF', x: w * .08, y: h * .24, w: w * .7, h: 150, fill: '#ffffff', fontSize: w * .105, bold: true }),
+          makeItem('text', { name: 'Subhead', text: 'Business essentials this week', x: w * .09, y: h * .43, w: w * .74, h: 120, fill: '#18212b', fontSize: w * .045, bold: true }),
+          commonFooter
+        ];
+      } else if (name === 'event') {
+        state.items = [
+          makeItem('rect', { name: 'Deep background', x: 0, y: 0, w, h, fill: '#18212b' }),
+          makeItem('rect', { name: 'Accent block', x: w * .08, y: h * .1, w: w * .84, h: h * .26, fill: '#0f766e' }),
+          makeItem('text', { name: 'Event title', text: 'FOUNDERS BREAKFAST', x: w * .1, y: h * .17, w: w * .8, h: 150, fill: '#ffffff', fontSize: w * .065, bold: true, align: 'center' }),
+          makeItem('line', { name: 'Divider', x: w * .18, y: h * .49, w: w * .64, h: 0, fill: '#f0b35a', stroke: '#f0b35a' }),
+          makeItem('text', { name: 'Details', text: 'Friday 9:00 AM\nLusaka Business Hub', x: w * .14, y: h * .55, w: w * .72, h: 170, fill: '#ffffff', fontSize: w * .044, align: 'center' }),
+          commonFooter
+        ];
+      } else if (name === 'minimal') {
+        state.items = [
+          makeItem('rect', { name: 'Paper background', x: 0, y: 0, w, h, fill: '#f7f3ea' }),
+          makeItem('rect', { name: 'Top rule', x: w * .08, y: h * .1, w: w * .84, h: 12, fill: '#0f766e' }),
+          makeItem('text', { name: 'Headline', text: 'New consulting packages', x: w * .1, y: h * .28, w: w * .72, h: 220, fill: '#18212b', fontSize: w * .067, bold: true }),
+          makeItem('text', { name: 'Body copy', text: 'Strategy, brand systems, and practical launch support for growing teams.', x: w * .1, y: h * .53, w: w * .74, h: 170, fill: '#65717e', fontSize: w * .035 }),
+          makeItem('rect', { name: 'CTA chip', x: w * .1, y: h * .76, w: w * .34, h: 74, fill: '#0f766e', radius: 8 }),
+          makeItem('text', { name: 'CTA label', text: 'Get a quote', x: w * .13, y: h * .775, w: w * .28, h: 52, fill: '#ffffff', fontSize: w * .03, bold: true, align: 'center' })
+        ];
+      } else {
+        state.items = [
+          makeItem('rect', { name: 'Brand background', x: 0, y: 0, w, h, fill: '#0f766e' }),
+          makeItem('rect', { name: 'Photo area', x: w * .1, y: h * .12, w: w * .8, h: h * .35, fill: '#f7f3ea', radius: 12 }),
+          makeItem('circle', { name: 'Logo mark', x: w * .14, y: h * .16, w: w * .12, h: w * .12, fill: '#dc6b3b' }),
+          makeItem('text', { name: 'Headline', text: 'Launch your next offer', x: w * .1, y: h * .53, w: w * .8, h: 190, fill: '#ffffff', fontSize: w * .07, bold: true }),
+          makeItem('text', { name: 'Subhead', text: 'Campaign-ready graphics for modern teams', x: w * .1, y: h * .72, w: w * .78, h: 100, fill: '#f7f3ea', fontSize: w * .038 }),
+          commonFooter
+        ];
+      }
+      state.selected = state.items[state.items.length - 1]?.id || null;
+      draw();
+      syncUI();
+    }
+
+    function roundedRectPath(x, y, w, h, r) {
+      const radius = Math.min(r || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function drawText(item) {
+      ctx.font = `${item.bold ? 800 : 500} ${item.fontSize}px ${item.fontFamily}`;
+      ctx.fillStyle = item.fill;
+      ctx.textAlign = item.align;
+      ctx.textBaseline = 'top';
+      const words = item.text.split(/\s+/);
+      const lines = [];
+      let line = '';
+      for (const word of words) {
+        const next = line ? `${line} ${word}` : word;
+        if (ctx.measureText(next).width > item.w && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = next;
+        }
+      }
+      lines.push(line);
+      const explicit = item.text.split('\n');
+      const finalLines = explicit.length > 1 ? explicit.flatMap(chunk => {
+        const local = [];
+        let row = '';
+        chunk.split(/\s+/).forEach(word => {
+          const next = row ? `${row} ${word}` : word;
+          if (ctx.measureText(next).width > item.w && row) {
+            local.push(row);
+            row = word;
+          } else {
+            row = next;
+          }
+        });
+        if (row) local.push(row);
+        return local;
+      }) : lines;
+      const lineHeight = item.fontSize * 1.16;
+      const x = item.align === 'center' ? item.x + item.w / 2 : item.align === 'right' ? item.x + item.w : item.x;
+      finalLines.forEach((row, index) => ctx.fillText(row, x, item.y + index * lineHeight));
+    }
+
+    function drawItem(item) {
+      ctx.save();
+      ctx.globalAlpha = item.opacity;
+      if (item.type === 'rect') {
+        ctx.fillStyle = item.fill;
+        roundedRectPath(item.x, item.y, item.w, item.h, item.radius);
+        ctx.fill();
+      } else if (item.type === 'circle') {
+        ctx.fillStyle = item.fill;
+        ctx.beginPath();
+        ctx.ellipse(item.x + item.w / 2, item.y + item.h / 2, Math.abs(item.w / 2), Math.abs(item.h / 2), 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (item.type === 'line') {
+        ctx.strokeStyle = item.stroke === 'transparent' ? item.fill : item.stroke;
+        ctx.lineWidth = Math.max(6, item.h || 8);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(item.x, item.y);
+        ctx.lineTo(item.x + item.w, item.y + item.h);
+        ctx.stroke();
+      } else if (item.type === 'text') {
+        drawText(item);
+      } else if (item.type === 'image' && item.image) {
+        const img = imageCache[item.id];
+        if (img?.complete) {
+          roundedRectPath(item.x, item.y, item.w, item.h, item.radius);
+          ctx.clip();
+          ctx.drawImage(img, item.x, item.y, item.w, item.h);
+        }
+      } else if (item.type === 'logo') {
+        ctx.fillStyle = item.fill;
+        ctx.beginPath();
+        ctx.moveTo(item.x + item.w / 2, item.y);
+        ctx.lineTo(item.x + item.w, item.y + item.h / 2);
+        ctx.lineTo(item.x + item.w / 2, item.y + item.h);
+        ctx.lineTo(item.x, item.y + item.h / 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = item.stroke === 'transparent' ? '#ffffff' : item.stroke;
+        ctx.font = `800 ${Math.max(24, item.w * .34)}px Inter, Arial, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('B', item.x + item.w / 2, item.y + item.h / 2);
+      }
+      ctx.restore();
+    }
+
+    function drawSelection(item) {
+      if (!item) return;
+      ctx.save();
+      ctx.setLineDash([12, 8]);
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(item.x - 6, item.y - 6, item.w + 12, item.h + 12);
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#1d4ed8';
+      [[item.x, item.y], [item.x + item.w, item.y], [item.x, item.y + item.h], [item.x + item.w, item.y + item.h]].forEach(([x, y]) => {
+        ctx.fillRect(x - 8, y - 8, 16, 16);
+      });
+      ctx.restore();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      state.items.forEach(drawItem);
+      drawSelection(getSelected());
+      layersEl.innerHTML = '';
+      [...state.items].reverse().forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = 'layer' + (item.id === state.selected ? ' active' : '');
+        btn.innerHTML = `<b>${item.type === 'text' ? 'T' : item.type === 'image' ? '▧' : item.type === 'circle' ? '○' : item.type === 'line' ? '╱' : '■'}</b><span>${item.name}</span><em>›</em>`;
+        btn.onclick = () => { state.selected = item.id; draw(); syncUI(); };
+        layersEl.appendChild(btn);
+      });
+    }
+
+    function getSelected() {
+      return state.items.find(item => item.id === state.selected);
+    }
+
+    function syncUI() {
+      const item = getSelected();
+      editor.hidden = !item;
+      emptyState.hidden = !!item;
+      $('duplicateBtn').disabled = !item;
+      $('deleteBtn').disabled = !item;
+      $('frontBtn').disabled = !item;
+      $('backBtn').disabled = !item;
+      $('undoBtn').disabled = state.history.length === 0;
+      $('redoBtn').disabled = state.future.length === 0;
+      if (!item) return;
+      fields.text.value = item.text || '';
+      fields.x.value = Math.round(item.x);
+      fields.y.value = Math.round(item.y);
+      fields.w.value = Math.round(item.w);
+      fields.h.value = Math.round(item.h);
+      fields.fill.value = normalizeColor(item.fill);
+      fields.stroke.value = normalizeColor(item.stroke === 'transparent' ? '#ffffff' : item.stroke);
+      fields.font.value = Math.round(item.fontSize || 48);
+      fields.opacity.value = Math.round(item.opacity * 100);
+      $('opacityLabel').textContent = fields.opacity.value + '%';
+      $('textField').hidden = item.type !== 'text';
+      $('boldBtn').classList.toggle('active', !!item.bold);
+    }
+
+    function normalizeColor(value) {
+      if (!value || value === 'transparent') return '#ffffff';
+      return value;
+    }
+
+    function addItem(type) {
+      snapshot();
+      const base = type === 'text'
+        ? makeItem('text', { name: 'Text', text: 'Your business headline', fill: '#18212b', fontSize: 68, w: 560, h: 170 })
+        : type === 'circle'
+          ? makeItem('circle', { name: 'Circle', w: 240, h: 240, fill: '#dc6b3b' })
+          : type === 'line'
+            ? makeItem('line', { name: 'Line', w: 360, h: 0, fill: '#18212b', stroke: '#18212b' })
+            : type === 'logo'
+              ? makeItem('logo', { name: 'Logo mark', w: 150, h: 150, fill: '#0f766e', stroke: '#ffffff' })
+              : makeItem('rect', { name: 'Rectangle', w: 360, h: 180, fill: '#0f766e', radius: 8 });
+      base.x = canvas.width / 2 - base.w / 2;
+      base.y = canvas.height / 2 - base.h / 2;
+      state.items.push(base);
+      state.selected = base.id;
+      draw();
+      syncUI();
+    }
+
+    const imageCache = {};
+    function cacheImages() {
+      state.items.filter(item => item.type === 'image' && item.image && !imageCache[item.id]).forEach(item => {
+        const img = new Image();
+        img.onload = draw;
+        img.src = item.image;
+        imageCache[item.id] = img;
+      });
+    }
+
+    function hitTest(x, y) {
+      for (let i = state.items.length - 1; i >= 0; i--) {
+        const item = state.items[i];
+        if (x >= item.x && x <= item.x + item.w && y >= item.y && y <= item.y + item.h) return item;
+        if (item.type === 'line') {
+          const dist = Math.abs((item.y + item.h - item.y) * x - (item.x + item.w - item.x) * y + (item.x + item.w) * item.y - (item.y + item.h) * item.x) / Math.hypot(item.h, item.w);
+          if (dist < 18) return item;
+        }
+      }
+      return null;
+    }
+
+    function pointerPos(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (event.clientX - rect.left) / state.zoom,
+        y: (event.clientY - rect.top) / state.zoom
+      };
+    }
+
+    canvas.addEventListener('pointerdown', event => {
+      const pos = pointerPos(event);
+      const item = hitTest(pos.x, pos.y);
+      state.selected = item?.id || null;
+      if (item) {
+        snapshot();
+        state.dragging = { id: item.id, dx: pos.x - item.x, dy: pos.y - item.y };
+        canvas.setPointerCapture(event.pointerId);
+      }
+      draw();
+      syncUI();
+    });
+
+    canvas.addEventListener('pointermove', event => {
+      if (!state.dragging) return;
+      const item = getSelected();
+      const pos = pointerPos(event);
+      item.x = pos.x - state.dragging.dx;
+      item.y = pos.y - state.dragging.dy;
+      draw();
+      syncUI();
+    });
+
+    canvas.addEventListener('pointerup', () => { state.dragging = null; });
+
+    Object.values(fields).forEach(input => {
+      input.addEventListener('input', () => {
+        const item = getSelected();
+        if (!item) return;
+        item.text = fields.text.value;
+        item.x = Number(fields.x.value);
+        item.y = Number(fields.y.value);
+        item.w = Math.max(1, Number(fields.w.value));
+        item.h = Math.max(1, Number(fields.h.value));
+        item.fill = fields.fill.value;
+        item.stroke = fields.stroke.value;
+        item.fontSize = Number(fields.font.value);
+        item.opacity = Number(fields.opacity.value) / 100;
+        $('opacityLabel').textContent = fields.opacity.value + '%';
+        draw();
+      });
+      input.addEventListener('change', snapshot);
+    });
+
+    $('boldBtn').onclick = () => {
+      const item = getSelected();
+      if (!item) return;
+      snapshot();
+      item.bold = !item.bold;
+      draw();
+      syncUI();
+    };
+
+    $('deleteBtn').onclick = () => {
+      if (!state.selected) return;
+      snapshot();
+      state.items = state.items.filter(item => item.id !== state.selected);
+      state.selected = null;
+      draw();
+      syncUI();
+    };
+
+    $('duplicateBtn').onclick = () => {
+      const item = getSelected();
+      if (!item) return;
+      snapshot();
+      const copy = JSON.parse(JSON.stringify(item));
+      copy.id = uid();
+      copy.name += ' copy';
+      copy.x += 32;
+      copy.y += 32;
+      state.items.push(copy);
+      state.selected = copy.id;
+      cacheImages();
+      draw();
+      syncUI();
+    };
+
+    $('frontBtn').onclick = () => {
+      const item = getSelected();
+      if (!item) return;
+      snapshot();
+      state.items = state.items.filter(layer => layer.id !== item.id);
+      state.items.push(item);
+      draw();
+      syncUI();
+    };
+
+    $('backBtn').onclick = () => {
+      const item = getSelected();
+      if (!item) return;
+      snapshot();
+      state.items = state.items.filter(layer => layer.id !== item.id);
+      state.items.unshift(item);
+      draw();
+      syncUI();
+    };
+
+    $('undoBtn').onclick = () => {
+      if (!state.history.length) return;
+      state.future.push(JSON.stringify({ items: state.items, size: state.size }));
+      restore(state.history.pop());
+    };
+
+    $('redoBtn').onclick = () => {
+      if (!state.future.length) return;
+      state.history.push(JSON.stringify({ items: state.items, size: state.size }));
+      restore(state.future.pop());
+    };
+
+    $('addTextBtn').onclick = () => addItem('text');
+    $('addRectBtn').onclick = () => addItem('rect');
+    $('addCircleBtn').onclick = () => addItem('circle');
+    $('addLineBtn').onclick = () => addItem('line');
+    $('addLogoBtn').onclick = () => addItem('logo');
+    $('uploadBtn').onclick = () => imageInput.click();
+
+    imageInput.onchange = event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        snapshot();
+        const item = makeItem('image', { name: file.name, image: reader.result, w: 520, h: 360, x: canvas.width * .18, y: canvas.height * .18, radius: 10 });
+        state.items.push(item);
+        state.selected = item.id;
+        cacheImages();
+        draw();
+        syncUI();
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    };
+
+    document.querySelectorAll('.template').forEach(btn => {
+      btn.onclick = () => loadTemplate(btn.dataset.template);
+    });
+
+    document.querySelectorAll('#sizeBtns button').forEach(btn => {
+      btn.onclick = () => {
+        if (btn.dataset.size === state.size) return;
+        snapshot();
+        const oldW = canvas.width;
+        const oldH = canvas.height;
+        state.size = btn.dataset.size;
+        const [newW, newH] = sizes[state.size];
+        canvas.width = newW;
+        canvas.height = newH;
+        const sx = newW / oldW;
+        const sy = newH / oldH;
+        state.items.forEach(item => {
+          item.x *= sx; item.y *= sy; item.w *= sx; item.h *= sy;
+          if (item.fontSize) item.fontSize *= Math.min(sx, sy);
+        });
+        document.querySelectorAll('#sizeBtns button').forEach(other => other.classList.toggle('active', other === btn));
+        fitCanvas();
+        draw();
+        syncUI();
+      };
+    });
+
+    function applyZoom(value) {
+      state.zoom = value / 100;
+      shell.style.transform = `scale(${state.zoom})`;
+      shell.style.width = `${canvas.width * state.zoom}px`;
+      shell.style.height = `${canvas.height * state.zoom}px`;
+      zoomLabel.textContent = `${Math.round(value)}%`;
+      zoomRange.value = Math.round(value);
+    }
+
+    zoomRange.oninput = () => applyZoom(Number(zoomRange.value));
+    $('fitBtn').onclick = fitCanvas;
+
+    function fitCanvas() {
+      const availableW = Math.max(320, workspace.clientWidth - 80);
+      const availableH = Math.max(320, workspace.clientHeight - 80);
+      const zoom = Math.min(1.18, availableW / canvas.width, availableH / canvas.height) * 100;
+      applyZoom(Math.max(35, Math.round(zoom)));
+    }
+
+    $('exportBtn').onclick = () => {
+      const selected = state.selected;
+      state.selected = null;
+      draw();
+      const link = document.createElement('a');
+      const name = $('docName').value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'business-design';
+      link.download = `${name}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      state.selected = selected;
+      draw();
+    };
+
+    palette.forEach(color => {
+      const btn = document.createElement('button');
+      btn.className = 'swatch';
+      btn.style.background = color;
+      btn.title = color;
+      btn.setAttribute('aria-label', color);
+      btn.onclick = () => {
+        const item = getSelected();
+        if (!item) return;
+        snapshot();
+        item.fill = color;
+        draw();
+        syncUI();
+      };
+      $('swatches').appendChild(btn);
+    });
+
+    window.addEventListener('resize', () => requestAnimationFrame(fitCanvas));
+    loadTemplate('launch');
+    cacheImages();
+    fitCanvas();
+  </script>
+</body>
+</html>
